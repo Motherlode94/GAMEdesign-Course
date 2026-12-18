@@ -1,25 +1,34 @@
-name: Course page checks
+name: CI
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  verify:
-    runs-on: ubuntu-latest
+  tests:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
-      - run: |
-          python - <<'PY'
-          from pathlib import Path
-          pages=list(Path('.').rglob('index.html'))
-          assert pages,'No lessons found'
-          for p in pages:
-              data=p.read_text(encoding='utf-8')
-              assert '<html' in data.lower(),f'Invalid page: {p}'
-              assert '</html>' in data.lower(),f'Unclosed page: {p}'
-          print(f'Checked {len(pages)} course pages')
-          PY
+          node-version: 22
+      - run: npm test
+  browser:
+    # Image épinglée : cette version de Playwright n'a pas de navigateur pour les images plus récentes.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.56.1-chromium
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser

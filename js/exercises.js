@@ -751,7 +751,7 @@ function draw() {
     
     // Afficher score
 }`,
-        requiredKeywords: ['score++', 'splice', 'fillText'],
+        requiredKeywords: [['score++', 'score +='], 'splice', 'fillText'],
         solution: `let score = 0;
 const collectables = [
     {x: 100, y: 100, width: 20, height: 20, color: '#fbbf24'},
@@ -1051,7 +1051,7 @@ print(f"Distance (5,5) à (8,9) : {heuristique_euclidienne((5, 5), (8, 9))}")  #
 def construire_arbre_marchand():
     # Ton code ici
     pass`,
-        requiredKeywords: ['NoeudDecision', 'question', 'action'],
+        requiredKeywords: ['NoeudDecision(action=', 'NoeudDecision(question=', 'oui='],
         solution: `class NoeudDecision:
     def __init__(self, question=None, oui=None, non=None, action=None):
         self.question = question

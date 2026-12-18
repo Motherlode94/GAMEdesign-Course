@@ -48,3 +48,5 @@ body:not(.dark-mode) .chapter-number{color:#4f46e5!important}
 body:not(.dark-mode) .course-card,body:not(.dark-mode) .exercise-item,body:not(.dark-mode) .modal-content{background:#fff!important}
 @media(max-width:1050px){.navbar>.container{flex-wrap:wrap;padding:12px 115px 12px 0;gap:12px}.nav-menu{flex-wrap:wrap}.course-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:650px){.container{width:calc(100% - 28px)!important}.navbar>.container{padding-right:90px}.logo{font-size:15px}.nav-link{padding:8px 10px!important;font-size:12px!important;min-height:34px}.header-tools{right:7px!important;top:11px!important}.btn-tool{height:35px;width:35px}.main-content{padding-top:30px!important}.course-grid,.exercise-list:not(.hidden){grid-template-columns:1fr!important}.course-card{min-height:175px!important;padding:19px!important}.progress-indicator{position:static!important;margin:20px 14px!important}.section-header h1{font-size:30px!important}}
+button.exercise-item{display:block;width:100%;text-align:left;font:inherit;color:inherit}
+button.exercise-item:focus-visible{outline:2px solid #6366f1;outline-offset:2px}

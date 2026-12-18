@@ -1,0 +1,12 @@
+{
+  "name": "gamedesign-course",
+  "version": "1.1.0",
+  "private": true,
+  "description": "GameDev Academy : cours et exercices Unity C#, jeux HTML5 et Python IA",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser/site.mjs"
+  }
+}
