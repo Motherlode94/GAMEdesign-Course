@@ -80,8 +80,9 @@ function toggleDarkMode() {
 
 // === PROGRESSION ===
 function updateProgress() {
-    const total = 17;
-    const completed = AppState.completedExercises.size;
+    const ids = Object.keys(ExerciseCheck.CATALOG).filter(id => EXERCISES[id]);
+    const total = ids.length;
+    const completed = ids.filter(id => AppState.completedExercises.has(id)).length;
     const percent = Math.round((completed / total) * 100);
     document.getElementById('progressDisplay').textContent = `${completed}/${total} (${percent}%)`;
 }
@@ -196,12 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // Exercise items
-    const exerciseItems = document.querySelectorAll('[data-exercise]');
-    exerciseItems.forEach(item => {
-        item.addEventListener('click', function() {
-            openExerciseModal(this.getAttribute('data-exercise'));
-        });
-    });
+    renderExerciseLists();
     
     // Exercise selector
     const btnSelectors = document.querySelectorAll('.btn-selector');
@@ -298,7 +294,8 @@ function openWebCourseModal(module) {
 function openPythonAICourseModal(module) {
     const modal = document.getElementById('courseModal');
     const modalBody = document.getElementById('modalBody');
-    const course = PYTHON_AI_COURSES?.[module];
+    // js/python-ai.js publishes the four modules of the page on window; js/course.js declares an older list under the same name.
+    const course = window.PYTHON_AI_COURSES?.[module];
     
     if (!course) {
         showToast('Cours non trouvé', 'error');
@@ -335,8 +332,11 @@ function openExerciseModal(exerciseId) {
         return;
     }
     
+    const language = ExerciseCheck.languageOf(exerciseId);
     const savedCode = AppState.userCode[exerciseId] || exercise.starter || '';
     
+    // Instructions, hints and explanations are written by the course (they contain <code> tags).
+    // What the learner typed is never put into this HTML: it is set as the textarea's value below.
     modalBody.innerHTML = `
         <div class="exercise-content">
             <div class="exercise-instructions">
@@ -356,27 +356,25 @@ function openExerciseModal(exerciseId) {
             
             <div class="code-editor">
                 <h3>✍️ Ton Code</h3>
-                <textarea 
-                    class="code-textarea" 
-                    id="userCode" 
-                    data-exercise-id="${exerciseId}"
-                    placeholder="${exercise.placeholder || 'Écris ton code ici...'}"
-                >${savedCode}</textarea>
+                <textarea class="code-textarea" id="userCode" aria-label="Ton code"></textarea>
                 
                 <div class="exercise-actions">
-                    <button class="btn btn-primary" onclick="checkExercise('${exerciseId}')">
+                    <button type="button" class="btn btn-primary" data-action="check">
                         ✓ Vérifier
                     </button>
-                    <button class="btn btn-secondary" onclick="showCorrection('${exerciseId}')">
+                    <button type="button" class="btn btn-secondary" data-action="correction">
                         💡 Correction
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-action="restart">
+                        ↺ Code de départ
                     </button>
                 </div>
                 
-                <div class="feedback" id="feedback"></div>
+                <div class="feedback" id="feedback" role="status"></div>
                 
                 <div class="correction-section" id="correction">
                     <h3>✅ Solution</h3>
-                    <div class="code-block">${formatCodeForDisplay(exercise.solution, exercise.language || 'csharp')}</div>
+                    <div class="code-block">${formatCodeForDisplay(exercise.solution, language)}</div>
                     <div style="margin-top: 1rem;">
                         <strong>Explications :</strong>
                         <p>${exercise.solutionExplanation}</p>
@@ -386,18 +384,45 @@ function openExerciseModal(exerciseId) {
         </div>
     `;
     
+    const editor = modalBody.querySelector('#userCode');
+    editor.dataset.exerciseId = exerciseId;
+    editor.placeholder = exercise.placeholder || 'Écris ton code ici...';
+    editor.value = savedCode;
+    modalBody.querySelector('[data-action="check"]').addEventListener('click', () => checkExercise(exerciseId));
+    modalBody.querySelector('[data-action="correction"]').addEventListener('click', () => showCorrection(exerciseId));
+    modalBody.querySelector('[data-action="restart"]').addEventListener('click', () => {
+        if (editor.value !== (exercise.starter || '') && !confirm('Remplacer ton code par le code de départ ?')) return;
+        editor.value = exercise.starter || '';
+        editor.dispatchEvent(new Event('input', {bubbles: true}));
+    });
+    
     modal.classList.add('active');
 }
 
-// === VÉRIFICATION EXERCICE ===
-function checkExercise(exerciseId) {
-    const userCode = document.getElementById('userCode')?.value.trim();
+function setFeedback(kind, title, text, missing = []) {
     const feedback = document.getElementById('feedback');
+    feedback.className = `feedback ${kind} active`;
+    const heading = document.createElement('h4'), paragraph = document.createElement('p');
+    heading.textContent = title;
+    paragraph.textContent = text;
+    missing.forEach((element, index) => {
+        const code = document.createElement('code');
+        code.textContent = element;
+        paragraph.append(index ? ', ' : ' ', code);
+    });
+    feedback.replaceChildren(heading, paragraph);
+}
+
+// === VÉRIFICATION EXERCICE ===
+// The check looks for the elements the exercise asks for. It does not run the code:
+// a passed check means "nothing expected is missing", not "this program works".
+function checkExercise(exerciseId) {
+    const userCode = document.getElementById('userCode')?.value ?? '';
     const exercise = EXERCISES?.[exerciseId];
+    const result = ExerciseCheck.check(exercise, userCode, ExerciseCheck.languageOf(exerciseId));
     
-    if (!userCode) {
-        feedback.className = 'feedback error active';
-        feedback.innerHTML = '<h4>❌ Erreur</h4><p>Tu dois écrire du code !</p>';
+    if (result.empty) {
+        setFeedback('error', '❌ Erreur', 'Tu dois écrire du code !');
         showToast('Écris du code d\'abord', 'warning');
         return;
     }
@@ -406,21 +431,8 @@ function checkExercise(exerciseId) {
     AppState.userCode[exerciseId] = userCode;
     AppState.save();
     
-    let isValid = true;
-    let missingElements = [];
-    
-    if (exercise?.requiredKeywords) {
-        exercise.requiredKeywords.forEach(keyword => {
-            if (!userCode.includes(keyword)) {
-                isValid = false;
-                missingElements.push(keyword);
-            }
-        });
-    }
-    
-    if (isValid) {
-        feedback.className = 'feedback success active';
-        feedback.innerHTML = '<h4>✅ Excellent !</h4><p>Ton code contient tous les éléments ! 🎉</p>';
+    if (result.ok) {
+        setFeedback('success', '✅ Excellent !', 'Ton code contient tous les éléments attendus. Teste-le maintenant dans ton projet : cette vérification ne l\'exécute pas.');
         
         if (!AppState.completedExercises.has(exerciseId)) {
             AppState.completedExercises.add(exerciseId);
@@ -428,13 +440,40 @@ function checkExercise(exerciseId) {
             updateProgress();
             showToast('Exercice complété ! 🎉', 'success');
         }
+        renderExerciseLists();
+    } else if (result.missing.length === 0) {
+        setFeedback('error', '⚠️ À toi de jouer', 'C\'est encore le code de départ : complète-le avant de vérifier.');
+        showToast('Le code de départ n\'est pas modifié', 'warning');
     } else {
-        feedback.className = 'feedback error active';
-        feedback.innerHTML = `
-            <h4>⚠️ Presque !</h4>
-            <p>Il manque : ${missingElements.map(el => `<code>${escapeHtml(el)}</code>`).join(', ')}</p>
-        `;
+        setFeedback('error', '⚠️ Presque !', 'Il manque :', result.missing);
         showToast('Il manque des éléments', 'warning');
+    }
+}
+
+// === LISTE DES EXERCICES ===
+// Built from the exercises themselves, so that every exercise written can be opened.
+function renderExerciseLists() {
+    for (const track of Object.keys(ExerciseCheck.TRACKS)) {
+        const container = document.getElementById(`${track}-exercises`);
+        if (!container) continue;
+        container.replaceChildren(...ExerciseCheck.list(EXERCISES, track).map(entry => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'exercise-item';
+            item.dataset.exercise = entry.id;
+            const header = document.createElement('div'), title = document.createElement('h3'), badge = document.createElement('span'), description = document.createElement('p');
+            header.className = 'exercise-header';
+            const done = AppState.completedExercises.has(entry.id);
+            title.textContent = `${done ? '✅' : '📝'} Exercice ${entry.number} : ${entry.title}`;
+            badge.className = 'badge';
+            badge.textContent = entry.level;
+            description.className = 'exercise-desc';
+            description.textContent = entry.description;
+            header.append(title, badge);
+            item.append(header, description);
+            item.addEventListener('click', () => openExerciseModal(entry.id));
+            return item;
+        }));
     }
 }
 

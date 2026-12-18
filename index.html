@@ -6,10 +6,10 @@
     <title>Unity, Web & Python IA - Apprendre par la pratique</title>
     
     <!-- Prism.js pour la coloration syntaxique -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link href="vendor/prism/prism-tomorrow.min.css" rel="stylesheet">
     
     <!-- TON CSS ORIGINAL -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Motherlode94/GAMEdesign-Course@main/css/styles.css">
+    <link rel="stylesheet" href="css/styles.css">
     
     <style>
         /* Ajouts pour les nouvelles fonctionnalités */
@@ -129,7 +129,7 @@
         }
     </style>
     <link rel="stylesheet" href="css/editor-enhancements.css">
-    <link rel="stylesheet" href="css/interface-v3.css?v=3">
+    <link rel="stylesheet" href="css/interface-v3.css">
 </head>
 <body>
     <!-- Outils en haut à droite -->
@@ -269,7 +269,7 @@
                 </div>
 
                 <div class="course-grid">
-                    <div class="course-card" data-web="1">
+                    <div class="course-card" data-web="canvas">
                         <div class="card-header">
                             <span class="chapter-number">Module 1</span>
                             <h3>Canvas et Game Loop</h3>
@@ -283,7 +283,7 @@
                         </div>
                     </div>
 
-                    <div class="course-card" data-web="2">
+                    <div class="course-card" data-web="input">
                         <div class="card-header">
                             <span class="chapter-number">Module 2</span>
                             <h3>Joueur et Inputs</h3>
@@ -297,7 +297,7 @@
                         </div>
                     </div>
 
-                    <div class="course-card" data-web="3">
+                    <div class="course-card" data-web="collision">
                         <div class="card-header">
                             <span class="chapter-number">Module 3</span>
                             <h3>Collisions et Physique</h3>
@@ -311,7 +311,7 @@
                         </div>
                     </div>
 
-                    <div class="course-card" data-web="4">
+                    <div class="course-card" data-web="ai">
                         <div class="card-header">
                             <span class="chapter-number">Module 4</span>
                             <h3>Ennemis et AI Simple</h3>
@@ -410,43 +410,9 @@
                     <button class="btn-selector" data-type="python">Python</button>
                 </div>
 
-                <div class="exercise-list" id="unity-exercises">
-                    <div class="exercise-item" data-exercise="unity-1">
-                        <div class="exercise-header">
-                            <h3>📝 Exercice 1 : Premier Script</h3>
-                            <span class="badge">Chapitre 1</span>
-                        </div>
-                        <p class="exercise-desc">Créer un compteur qui s'affiche dans la console</p>
-                    </div>
-
-                    <div class="exercise-item" data-exercise="unity-2">
-                        <div class="exercise-header">
-                            <h3>📝 Exercice 2 : Mouvement Diagonal</h3>
-                            <span class="badge">Chapitre 2</span>
-                        </div>
-                        <p class="exercise-desc">Empêcher le joueur d'aller plus vite en diagonale</p>
-                    </div>
-                </div>
-
-                <div class="exercise-list hidden" id="web-exercises">
-                    <div class="exercise-item" data-exercise="web-1">
-                        <div class="exercise-header">
-                            <h3>📝 Exercice 1 : Canvas de Base</h3>
-                            <span class="badge">Module 1</span>
-                        </div>
-                        <p class="exercise-desc">Créer un canvas et dessiner un carré animé</p>
-                    </div>
-                </div>
-
-                <div class="exercise-list hidden" id="python-exercises">
-                    <div class="exercise-item" data-exercise="python-1">
-                        <div class="exercise-header">
-                            <h3>🐍 Exercice 1 : IA Aléatoire</h3>
-                            <span class="badge">Python Module 1</span>
-                        </div>
-                        <p class="exercise-desc">Créer une IA qui prend des décisions aléatoires</p>
-                    </div>
-                </div>
+                <div class="exercise-list" id="unity-exercises"></div>
+                <div class="exercise-list hidden" id="web-exercises"></div>
+                <div class="exercise-list hidden" id="python-exercises"></div>
             </div>
         </section>
     </main>
@@ -467,17 +433,19 @@
     </div>
 
     <!-- Prism.js Scripts -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-csharp.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="vendor/prism/prism-core.min.js" data-manual></script>
+    <script src="vendor/prism/prism-clike.min.js"></script>
+    <script src="vendor/prism/prism-javascript.min.js"></script>
+    <script src="vendor/prism/prism-python.min.js"></script>
+    <script src="vendor/prism/prism-csharp.min.js"></script>
     
     <!-- TES SCRIPTS ORIGINAUX -->
-    <script src="https://cdn.jsdelivr.net/gh/Motherlode94/GAMEdesign-Course@main/js/course.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/Motherlode94/GAMEdesign-Course@main/js/exercises.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/Motherlode94/GAMEdesign-Course@main/js/python-ai.js"></script>
+    <script src="js/course.js"></script>
+    <script src="js/exercises.js"></script>
+    <script src="js/python-ai.js"></script>
     <!-- On remplace code-formatter.js par les améliorations dans script.js -->
-    <script src="https://cdn.jsdelivr.net/gh/Motherlode94/GAMEdesign-Course@main/js/script.js"></script>
+    <script src="js/exercise-check.js"></script>
+    <script src="js/script.js"></script>
     <script src="js/editor-enhancements.js"></script>
 </body>
 </html>

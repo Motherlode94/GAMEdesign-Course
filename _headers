@@ -1,0 +1,23 @@
+# Aucun script ni style ne vient d'un autre site.
+# La politique est posée page par page (et non sur /*) pour que deux règles ne s'additionnent jamais.
+# 'unsafe-inline' sur style-src : les pages écrivent des styles dans leurs balises. Les scripts, eux, restent limités aux fichiers du site.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cache-Control: no-cache
+
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'
+
+/index.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'
+
+/unity-csharp-lab/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'
+
+# Initiation à deux contient un bac à sable : l'élève y écrit une page HTML, scripts compris, affichée dans un cadre isolé
+# (sandbox="allow-scripts", sans accès au site ni à ses données). Ce cadre hérite de la politique de la page : les scripts
+# écrits dans le HTML doivent donc y être permis, sinon le bac à sable n'exécute rien.
+/initiation-duo/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'
